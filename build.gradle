@@ -30,6 +30,16 @@ repositories {
     mavenCentral()
     maven { url = 'https://modmaven.dev/' }
     maven {
+        name = 'Modrinth Maven'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    maven {
+        name = 'CurseForge Maven'
+        url = 'https://cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
+    maven {
         name = 'create maven'
         url = 'https://maven.tterrag.com/'
         content {
@@ -142,6 +152,15 @@ configurations {
 }
 
 dependencies {
+    def skijaVersion = '0.143.19'
+    ['skija-shared', 'skija-windows-x64', 'skija-linux-x64', 'skija-macos-x64', 'skija-macos-arm64'].each { artifact ->
+        implementation "io.github.humbleui:${artifact}:${skijaVersion}"
+        additionalRuntimeClasspath "io.github.humbleui:${artifact}:${skijaVersion}"
+        jarJar("io.github.humbleui:${artifact}") {
+            version { strictly '[0.143.19,)'; prefer skijaVersion }
+        }
+    }
+
     def createDep = {
         exclude group: 'com.tterrag.registrate', module: 'Registrate'
         exclude group: 'dev.ftb.mods'

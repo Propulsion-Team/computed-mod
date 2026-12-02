@@ -3,6 +3,10 @@ package dev.propulsionteam.computed;
 import org.slf4j.Logger;
 
 import dev.propulsionteam.computed.content.ComputedRegistries;
+import dev.propulsionteam.computed.graph.NodeTypes;
+import dev.propulsionteam.computed.graph.ProgramStorage;
+import dev.propulsionteam.computed.network.ComputedNetworking;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 import com.mojang.logging.LogUtils;
 
@@ -39,7 +43,11 @@ public class Computed {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public Computed(IEventBus modEventBus, ModContainer modContainer) {
+        NodeTypes.init();
         ComputedRegistries.register(modEventBus);
+        ComputedNetworking.register(modEventBus);
+        NeoForge.EVENT_BUS.addListener(ComputedCommands::register);
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> ProgramStorage.shutdown());
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }
 

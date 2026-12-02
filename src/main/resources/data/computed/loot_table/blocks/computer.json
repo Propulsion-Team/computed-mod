@@ -6,7 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "computed:computer"
+          "name": "computed:computer",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "computed:program_id"
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

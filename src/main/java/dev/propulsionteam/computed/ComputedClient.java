@@ -18,6 +18,14 @@ public class ComputedClient {
     }
 
     @SubscribeEvent
+    static void onRegisterRenderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(dev.propulsionteam.computed.content.ComputedRegistries.MONITOR_BLOCK_ENTITY.get(),
+                dev.propulsionteam.computed.client.MonitorBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(dev.propulsionteam.computed.content.ComputedRegistries.PROJECTOR_BLOCK_ENTITY.get(),
+                dev.propulsionteam.computed.client.ProjectorBlockEntityRenderer::new);
+    }
+
+    @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
     }
 }
