@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.141'
+    id 'net.neoforged.moddev' version '2.0.149'
     id 'idea'
 }
 
@@ -28,24 +28,7 @@ sourceSets.main.resources {
 
 repositories {
     mavenCentral()
-
-    maven {
-        url = 'https://modmaven.dev/'
-    }
-    maven {
-        name = 'Modrinth Maven'
-        url = 'https://api.modrinth.com/maven'
-        content {
-            includeGroup 'maven.modrinth'
-        }
-    }
-    maven {
-        name = 'CurseForge Maven'
-        url = 'https://cursemaven.com'
-        content {
-            includeGroup 'curse.maven'
-        }
-    }
+    maven { url = 'https://modmaven.dev/' }
     maven {
         name = 'create maven'
         url = 'https://maven.tterrag.com/'
@@ -54,10 +37,7 @@ repositories {
             includeGroup 'com.jozufozu.flywheel'
         }
     }
-    maven {
-        name = 'CreateMaven'
-        url = 'https://maven.createmod.net'
-    }
+    maven { name = 'CreateMaven'; url = 'https://maven.createmod.net' }
     maven {
         name = 'Sable'
         url = 'https://maven.ryanhcode.dev/releases'
@@ -69,11 +49,8 @@ repositories {
     maven {
         name = 'CC-Tweaked'
         url = 'https://maven.squiddev.cc'
-        content {
-            includeGroup 'cc.tweaked'
-        }
+        content { includeGroup 'cc.tweaked' }
     }
-
     flatDir {
         dirs 'libs'
     }
@@ -103,7 +80,6 @@ neoForge {
     runs {
         client {
             client()
-
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
@@ -124,7 +100,6 @@ neoForge {
 
         data {
             data()
-
             // example of overriding the workingDirectory set in configureEach above, uncomment if you want to use it
             // gameDirectory = project.file('run-data')
 
@@ -167,46 +142,27 @@ configurations {
 }
 
 dependencies {
-    implementation 'org.luaj:luaj-jse:3.0.1'
-    jarJar 'org.luaj:luaj-jse:3.0.1'
-    additionalRuntimeClasspath 'org.luaj:luaj-jse:3.0.1'
-
-    testImplementation platform('org.junit:junit-bom:5.11.4')
-    testImplementation 'org.junit.jupiter:junit-jupiter'
-    testImplementation 'org.slf4j:slf4j-api:2.0.17'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-
-    // Create stack: dev runs only via localRuntime (not compile classpath / not published for dependents).
-    localRuntime("com.simibubi.create:create-${minecraft_version}:${create_version}") {
+    def createDep = {
         exclude group: 'com.tterrag.registrate', module: 'Registrate'
-        exclude group: 'dev.ftb.mods', module: 'ftb-chunks-neoforge'
-        exclude group: 'dev.ftb.mods', module: 'ftb-teams-neoforge'
-        exclude group: 'dev.ftb.mods', module: 'ftb-library-neoforge'
-        exclude group: 'info.journeymap', module: 'journeymap-api-neoforge'
-        exclude group: 'dev.architectury', module: 'architectury-neoforge'
-        exclude group: 'cc.tweaked', module: 'cc-tweaked-1.21.1-forge'
+        exclude group: 'dev.ftb.mods'
+        exclude group: 'info.journeymap'
+        exclude group: 'dev.architectury'
+        exclude group: 'cc.tweaked'
     }
+    compileOnly("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
+    localRuntime("com.simibubi.create:create-${minecraft_version}:${create_version}", createDep)
+    compileOnly "net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}"
     localRuntime "net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}"
+    compileOnly "dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}"
+    compileOnly "dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"
     localRuntime "dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version}:${flywheel_version}"
-
-    // Sable Companion: compile-only so this mod loads fine without Sable. The companion artifact ships
-    // a ServiceLoader stub (DefaultSableCompanion) that returns null/empty when Sable proper is absent,
-    // but the SableCompanion class itself only exists at runtime if the companion mod is installed.
     compileOnly "dev.ryanhcode.sable-companion:sable-companion-common-1.21.1:1.5.0"
-
     compileOnly "cc.tweaked:cc-tweaked-1.21.1-core-api:${cct_version}"
     compileOnly "cc.tweaked:cc-tweaked-1.21.1-common-api:${cct_version}"
     compileOnly "cc.tweaked:cc-tweaked-1.21.1-forge-api:${cct_version}"
-    testImplementation "cc.tweaked:cc-tweaked-1.21.1-core-api:${cct_version}"
-    testImplementation "cc.tweaked:cc-tweaked-1.21.1-common-api:${cct_version}"
-    testImplementation "cc.tweaked:cc-tweaked-1.21.1-forge-api:${cct_version}"
     localRuntime "cc.tweaked:cc-tweaked-1.21.1-forge:${cct_version}"
 
-    // Other dev-only jars in /libs (not published); skip Create/Flywheel/Ponder filenames so Maven deps are not duplicated.
-    localRuntime fileTree(dir: layout.projectDirectory.dir('libs'), include: ['*.jar']).matching {
-        exclude 'flywheel*.jar'
-        exclude 'ponder*.jar'
-    }
+    localRuntime fileTree(dir: layout.projectDirectory.dir('libs'), include: ['*.jar'])
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
@@ -271,52 +227,6 @@ publishing {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
-}
-
-tasks.named('test', Test).configure {
-    useJUnitPlatform()
-    useJUnitPlatform {
-        excludeTags 'benchmark'
-    }
-}
-
-tasks.register('benchmarkLua', Test) {
-    group = 'verification'
-    description = 'Runs the 500-node Lua scheduler acceptance benchmark.'
-    testClassesDirs = sourceSets.test.output.classesDirs
-    classpath = sourceSets.test.runtimeClasspath
-    useJUnitPlatform {
-        includeTags 'benchmark'
-    }
-    shouldRunAfter tasks.named('test')
-}
-
-def verifyNoLegacyNodeNamespace = tasks.register('verifyNoLegacyNodeNamespace') {
-    group = 'verification'
-    description = 'Fails when the distributable still ships the conflicting Webs Node Lib namespace.'
-    dependsOn tasks.named('jar')
-    inputs.file(tasks.named('jar').flatMap { it.archiveFile })
-    doLast { task ->
-        // Read the declared input instead of consulting Project.tasks during execution. Accessing
-        // the Gradle model from a task action prevents configuration-cache serialization.
-        def archive = task.inputs.files.singleFile
-        def forbidden = []
-        new java.util.zip.ZipFile(archive).withCloseable { zip ->
-            zip.entries().each { entry ->
-                if (entry.name.startsWith('dev/devce/websnodelib/')
-                        || entry.name.startsWith('assets/websnodelib/')) {
-                    forbidden.add(entry.name)
-                }
-            }
-        }
-        if (!forbidden.isEmpty()) {
-            throw new GradleException("Legacy node namespace is still packaged: ${forbidden}")
-        }
-    }
-}
-
-tasks.named('check').configure {
-    dependsOn verifyNoLegacyNodeNamespace
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.

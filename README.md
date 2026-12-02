@@ -1,32 +1,25 @@
-# Computed
 
-Computed is a NeoForge 1.21.1 programmable Lua node-graph mod. LuaJ powers one sandboxed VM per
-computer while Computed owns graph scheduling, safe Minecraft endpoints, persistence, networking,
-the editor, monitor rendering, and integrations.
+Installation information
+=======
 
-Program format 3 stores one root graph and an embedded Lua definition library. Legacy graphs,
-Functions, Sections, JSON custom nodes, CMP1, and CMP2 are intentionally discarded or rejected
-without migration.
+This template repository can be directly cloned to get you started with a new
+mod. Simply create a new repository cloned from this one, by following the
+instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
 
-Start with the [Lua authoring guide](docs/lua/authoring-guide.md), the
-[Lua method reference](docs/lua/lua-api-reference.md), and the
-[Java endpoint API](docs/lua/endpoint-api.md).
+Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
 
-Build and verify with:
+If at any point you are missing libraries in your IDE, or you've run into problems you can
+run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
+{this does not affect your code} and then start the process again.
 
-```text
-./gradlew clean check build
-```
+Mapping Names:
+============
+By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
+in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
+license. For the latest license text, refer to the mapping file itself, or the reference copy here:
+https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
 
-# Credits – Third-Party Code
-
-Computed now ships its own node engine, persistence model, runtime, and editor under the
-`dev.propulsionteam.computed` and `assets/computed` namespaces. Portions of the editor and built-in
-node implementation were derived from **Web's Node Lib** under the MIT License; the original package
-and resource namespaces are not included in the distributable. Computed-specific changes and assets
-remain governed by the main [license](LICENSE.txt).
-
-**Web's Node Lib**  
-• **Repository:** [webyep-art/webs_node_lib](https://github.com/webyep-art/webs_node_lib)  
-• **Author:** webyep  
-• **License text:** See `LICENSE-webs_node_lib.txt` (included in this repository)
+Additional Resources: 
+==========
+Community Documentation: https://docs.neoforged.net/  
+NeoForged Discord: https://discord.neoforged.net/
